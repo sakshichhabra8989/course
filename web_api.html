@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repos Fetcher</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            width: 70%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            background: #007bff;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        a {
+            text-decoration: none;
+            color: #333;
+        }
+
+        a:hover {
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>GitHub Repo Finder</h2>
+        <form id="githubForm">
+            <input type="text" id="username" placeholder="Github username..." required>
+            <button type="submit">Search</button>
+        </form>
+        <ul id="repoList"></ul>
+    </div>
+
+    <script>
+        document.getElementById("githubForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            let username = document.getElementById("username").value;
+            let url = `https://api.github.com/users/${username}/repos`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    let repoList = document.getElementById("repoList");
+                    repoList.innerHTML = "";
+
+                    data.forEach(repo => {
+                        let li = document.createElement("li");
+                        let a = document.createElement("a");
+                        a.href = repo.html_url;
+                        a.target = "_blank";
+                        a.textContent = repo.name;
+                        li.appendChild(a);
+                        repoList.appendChild(li);
+                    });
+                })
+                .catch(error => {
+                    console.error("Error fetching repos:", error);
+                });
+        });
+    </script>
+
+</body>
+
+</html>

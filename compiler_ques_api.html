@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Basic Code Compiler</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f7f7f7;
+    }
+    h1 {
+      text-align: center;
+    }
+    #editor {
+      width: 100%;
+      height: 200px;
+      font-family: monospace;
+      font-size: 14px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    #controls {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #output {
+      width: 100%;
+      height: 200px;
+      background: black;
+      color: white;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 5px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    select, button {
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    button {
+      cursor: pointer;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 5px;
+    }
+    button:hover {
+      background: #555;
+    }
+  </style>
+</head>
+<body>
+  <h1>Online Code Compiler</h1>
+  <textarea id="editor" placeholder="Write your code here..."></textarea>
+  
+  <div id="controls">
+    <select id="language">
+      <option value="0">Python</option>
+      <option value="4">JavaScript</option>
+      <option value="7">C</option>
+      <option value="77">C++</option>
+      <option value="8">Java</option>
+    </select>
+    <button id="compileBtn">Compile & Run</button>
+  </div>
+  
+  <h3>Output Console</h3>
+  <div id="output">Your output will appear here...</div>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const output = document.getElementById("output");
+    const language = document.getElementById("language");
+    const compileBtn = document.getElementById("compileBtn");
+
+    compileBtn.addEventListener("click", () => {
+      const code = editor.value.trim();
+      const langId = language.value;
+
+      if (!code) {
+        output.textContent = "⚠️ Please enter some code!";
+        return;
+      }
+
+      output.textContent = "⏳ Submitting code...";
+
+      // Step 1: Send POST request to submit code
+      fetch("https://codequotient.com/api/executeCode", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, langId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.error) {
+          output.textContent = "❌ Error: " + data.error;
+        } else {
+          const codeId = data.codeId;
+          output.textContent = "✅ Code submitted! Fetching result...";
+
+          // Step 2: Polling for result
+          const interval = setInterval(() => {
+            fetch(`https://codequotient.com/api/codeResult/${codeId}`)
+              .then(res => res.json())
+              .then(result => {
+                if (result.data && result.data.output !== undefined) {
+                  clearInterval(interval);
+                  if (result.data.errors) {
+                    output.textContent = "❌ Errors:\n" + result.data.errors;
+                  } else {
+                    output.textContent = "💻 Output:\n" + result.data.output;
+                  }
+                }
+              })
+              .catch(err => {
+                clearInterval(interval);
+                output.textContent = "❌ Failed to fetch result!";
+              });
+          }, 2000); // check every 2 seconds
+        }
+      })
+      .catch(err => {
+        output.textContent = "❌ Request failed!";
+      });
+    });
+  </script>
+</body>
+</html>
